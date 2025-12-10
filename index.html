@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="si">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>අෂ්ඨමය හා ශඩ්දශමය සංඛ්‍යා හරවමු</title>
+<style>
+:root{--accent:#ff6f3c;--accent2:#00a6ff;--bg1:#fff7f0;--bg2:#e8f7ff}
+body{font-family:"Noto Sans Sinhala",Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));margin:0;padding:18px;color:#222}
+.container{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 320px;gap:16px}
+.card{background:#fff;padding:16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.06)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:10px;border-radius:8px;text-align:center;cursor:pointer;background:#fff;border:1px solid #eee}
+.tab.active{box-shadow:0 6px 20px rgba(0,0,0,0.04);background:linear-gradient(180deg,rgba(255,111,60,0.08),rgba(0,166,255,0.04))}
+label{display:block;margin:8px 0;font-weight:700}
+input[type=number], input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;font-size:16px}
+.controls{display:flex;gap:8px}
+button{padding:10px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:700}
+button.alt{background:var(--accent2)}
+.log{background:linear-gradient(#fff8f0,#fff);padding:10px;border-radius:8px;font-family:monospace;white-space:pre-wrap;min-height:80px}
+.animation{display:flex;gap:8px;flex-wrap:wrap;min-height:60px;align-items:center}
+.bit{width:48px;height:48px;border-radius:10px;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:#fff;transform:translateY(-60px);opacity:0;transition:all 0.5s}
+.bit.show{transform:translateY(0);opacity:1}
+.quiz{margin-top:12px;padding:12px;border-radius:10px;background:#f7fff9;border:1px solid #e6f8ee}
+.opt{padding:8px;border-radius:8px;border:1px solid #eee;cursor:pointer;text-align:center;display:inline-block;margin:6px;background:#fff}
+.opt.correct{background:#e6ffef;border-color:#2ecc71}
+.opt.wrong{background:#ffecec;border-color:#ff6f6f}
+.footer{margin-top:12px;text-align:center;color:#666}
+.emoji-float{position:fixed;pointer-events:none;opacity:0.9}
+</style>
+</head>
+<body>
+<header style="text-align:center;margin-bottom:12px">
+  <h1>අෂ්ඨමය හා ශඩ්දශමය සංඛ්‍යා හරවමු</h1>
+  <div style="color:#555">Octal = අෂ්ඨමය | Hexadecimal = ශඩ්දශමය | ශේෂය = remainder</div>
+</header>
+<div class="container">
+  <main class="card">
+    <div class="tabs"><div class="tab active" data-tab="a">අෂ්ඨමය ➜ ශඩ්දශමය</div><div class="tab" data-tab="b">ශඩ්දශමය ➜ අෂ්ඨමය</div></div>
+    <section id="a" class="panel">
+      <label>අෂ්ඨම සංඛ්‍යාව ඇතුලත් කරන්න</label>
+      <input id="in_a" type="number" min="0" placeholder="උදා: 17">
+      <div style="margin-top:8px" class="controls">
+        <button id="next_a">Next Step</button>
+        <button id="reset_a" class="alt">Reset</button>
+      </div>
+      <div style="margin-top:12px" class="animation" id="bits_a"></div>
+      <div class="log" id="log_a">පියවර ලොග් මෙහි පෙනේ...</div>
+      <div class="quiz" id="quiz_a">
+        <div id="q_a" class="question">ක්විස්</div>
+        <div id="opts_a"></div>
+        <div style="margin-top:8px"><button id="quiz_next_a" class="alt">Next Quiz</button> <button id="quiz_reset_a">Reset Quiz</button></div>
+        <div id="quiz_res_a" style="margin-top:8px;font-weight:700"></div>
+      </div>
+    </section>
+    <section id="b" class="panel" style="display:none">
+      <label>ශඩ์දශම සංඛ්‍යාව ඇතුලත් කරන්න</label>
+      <input id="in_b" type="text" placeholder="උදා: 1F">
+      <div style="margin-top:8px" class="controls">
+        <button id="next_b">Next Step</button>
+        <button id="reset_b" class="alt">Reset</button>
+      </div>
+      <div style="margin-top:12px" class="animation" id="bits_b"></div>
+      <div class="log" id="log_b">පියවර ලොග් මෙහි පෙනේ...</div>
+      <div class="quiz" id="quiz_b">
+        <div id="q_b" class="question">ක්විස්</div>
+        <div id="opts_b"></div>
+        <div style="margin-top:8px"><button id="quiz_next_b" class="alt">Next Quiz</button> <button id="quiz_reset_b">Reset Quiz</button></div>
+        <div id="quiz_res_b" style="margin-top:8px;font-weight:700"></div>
+      </div>
+    </section>
+  </main>
+  <aside class="card">
+    <div style="font-weight:800">සටහන්</div>
+    <div style="margin-top:8px;color:#444">Octal↔Hex conversions via decimal or grouping bits.</div>
+    <div style="margin-top:12px"><button id="download" class="alt">Download Results</button></div>
+  </aside>
+</div>
+<div class="emoji-float" style="left:10px;top:40px;font-size:28px">🌟</div>
+<div class="emoji-float" style="right:10px;top:120px;font-size:32px">🎈</div>
+<footer class="footer">අෂ්ඨමය ↔ ශඩ්දශමය, ශේෂය = remainder</footer>
+<script>
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',e=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));e.currentTarget.classList.add('active');const tab=e.currentTarget.dataset.tab;document.querySelectorAll('.panel').forEach(p=>p.style.display=p.id===tab?'':'none');}));
+function createBit(val,emoji){const s=document.createElement('div');s.className='bit';s.textContent=val+(emoji?(' '+emoji):'');return s;}
+// state and logic
+let stateA={steps:[],index:0,orig:null,result:''};
+let stateB={bits:[],index:0,orig:null,decimal:0};
+const base = 16;
+const digitMap = {10:'A',11:'B',12:'C',13:'D',14:'E',15:'F'};
+const maxDigitRegex = /[0-F]/i;
+
+// A: decimal -> base
+document.getElementById('next_a').addEventListener('click',()=>{
+  if(stateA.index===0){
+    const v=parseInt(document.getElementById('in_a').value);
+    if(isNaN(v)||v<0){alert('වලංගු අගයක් ඇතුලත් කරන්න');return;}
+    stateA.orig=v; stateA.steps=[]; stateA.result=''; document.getElementById('bits_a').innerHTML=''; document.getElementById('log_a').textContent='';
+    let n=v; if(n===0) stateA.steps.push({dividend:0,quotient:0,ශේෂය:0});
+    while(n>0){const r=n%base;const q=Math.floor(n/base);stateA.steps.push({dividend:n,quotient:q,ශේෂය:r});n=q;}
+    stateA.steps.reverse();
+  }
+  if(stateA.index < stateA.steps.length){
+    const s = stateA.steps[stateA.index];
+    const digit = (s.ශේෂය in digitMap) ? digitMap[s.ශේෂය] : String(s.ශේෂය);
+    stateA.result += digit;
+    const bit = createBit(digit, s.ශේෂය? '🟠':'⚪');
+    document.getElementById('bits_a').appendChild(bit);
+    setTimeout(()=>bit.classList.add('show'),50);
+    document.getElementById('log_a').textContent += `පියවර ${stateA.index+1}: ${s.dividend} ÷ ${base} = ${s.quotient}, ශේෂය = ${s.ශේෂය}\\n`;
+    stateA.index++;
+    if(stateA.index===stateA.steps.length) document.getElementById('log_a').textContent += `\\nපූර්ණ: ${stateA.result}\\n`;
+  } else { alert('පරිවර්තනය අවසන්'); }
+});
+document.getElementById('reset_a').addEventListener('click',()=>{ stateA={steps:[],index:0,orig:null,result:''}; document.getElementById('in_a').value=''; document.getElementById('bits_a').innerHTML=''; document.getElementById('log_a').textContent=''; document.getElementById('quiz_res_a').textContent=''; populateQuizA(0); document.querySelectorAll('#opts_a .opt').forEach(x=>x.classList.remove('correct','wrong')); });
+
+// B: base -> decimal
+document.getElementById('next_b').addEventListener('click',()=>{
+  if(stateB.index===0){
+    const v=document.getElementById('in_b').value.trim().toUpperCase();
+    if(!v || !/^[0-9A-F]+$/.test(v)){ alert('වලංගු අංක තීරුවක් ඇතුලත් කරන්න'); return; }
+    // convert chars via digitMap if needed
+    stateB.orig=v;
+    stateB.bits = v.split('').map(ch => {
+      // if ch matches any mapped value, get its numeric key
+      for(const k in digitMap){ if(String(digitMap[k]).toUpperCase()===ch) return parseInt(k); }
+      return parseInt(ch,10);
+    });
+    stateB.index=0; stateB.decimal=0; document.getElementById('bits_b').innerHTML=''; document.getElementById('log_b').textContent='';
+  }
+  if(stateB.index < stateB.bits.length){
+    const i = stateB.index; const len = stateB.bits.length;
+    const posFromRight = len -1 - i;
+    const val = stateB.bits[i];
+    const contrib = val * Math.pow(base,posFromRight);
+    stateB.decimal += contrib;
+    const bit = createBit(stateB.bits[i], stateB.bits[i]? '🔵':'⚪');
+    document.getElementById('bits_b').appendChild(bit);
+    setTimeout(()=>bit.classList.add('show'),50);
+    document.getElementById('log_b').textContent += `පියවර ${i+1}: digit=${stateB.bits[i]}, ස්ථානය=${base}^${posFromRight}, ශේෂය contribution=${contrib}\\n`;
+    stateB.index++;
+    document.getElementById('log_b').textContent += `දැනට ගණනය වූ දශමය: ${stateB.decimal}\\n\\n`;
+    if(stateB.index===stateB.bits.length) document.getElementById('log_b').textContent += `\\nපූර්ණ Decimal: ${stateB.decimal}\\n`;
+  } else { alert('පරිවර්තනය අවසන්'); }
+});
+document.getElementById('reset_b').addEventListener('click',()=>{ stateB={bits:[],index:0,orig:null,decimal:0}; document.getElementById('in_b').value=''; document.getElementById('bits_b').innerHTML=''; document.getElementById('log_b').textContent=''; document.getElementById('quiz_res_b').textContent=''; populateQuizB(0); document.querySelectorAll('#opts_b .opt').forEach(x=>x.classList.remove('correct','wrong')); });
+
+// quizzes
+const quizA = [{"q": "අෂ්ඨමය 17 → ශඩ්දශමය", "correct": "F", "options": ["F", "E", "10", "7"]}, {"q": "අෂ්ඨමය 20 → ශඩ්දශමය", "correct": "10", "options": ["10", "8", "18", "20"]}, {"q": "අෂ්ඨමය 12 → ශඩ්දශමය", "correct": "A", "options": ["A", "9", "10", "8"]}];
+const quizB = [{"q": "ශඩ්දශමය A → අෂ්ඨමය", "correct": "12", "options": ["12", "10", "11", "8"]}, {"q": "ශඩ්දශමය F → අෂ්ඨමය", "correct": "17", "options": ["17", "15", "16", "14"]}, {"q": "ශඩ්දශමය 1E → අෂ්ඨමය", "correct": "36", "options": ["36", "30", "31", "34"]}];
+function populateQuizA(idx){ const q=quizA[idx]; const container=document.getElementById('opts_a'); container.innerHTML=''; document.getElementById('q_a').textContent=q.q; q.options.forEach(opt=>{ const el=document.createElement('div'); el.className='opt'; el.textContent=opt; el.dataset.val=opt; el.addEventListener('click',()=>{ container.querySelectorAll('.opt').forEach(x=>x.classList.remove('correct','wrong')); if(opt===q.correct){ el.classList.add('correct'); document.getElementById('quiz_res_a').textContent='✅ නිවැරදියි!'; playTone(); } else { el.classList.add('wrong'); document.getElementById('quiz_res_a').textContent='❌ වැරදියි, නැවත උත්සාහ කරන්න.'; } }); container.appendChild(el); }); document.getElementById('quiz_res_a').textContent=''; }
+function populateQuizB(idx){ const q=quizB[idx]; const container=document.getElementById('opts_b'); container.innerHTML=''; document.getElementById('q_b').textContent=q.q; q.options.forEach(opt=>{ const el=document.createElement('div'); el.className='opt'; el.textContent=opt; el.dataset.val=opt; el.addEventListener('click',()=>{ container.querySelectorAll('.opt').forEach(x=>x.classList.remove('correct','wrong')); if(opt===q.correct){ el.classList.add('correct'); document.getElementById('quiz_res_b').textContent='✅ නිවැරදියි!'; playTone(); } else { el.classList.add('wrong'); document.getElementById('quiz_res_b').textContent='❌ වැරදියි, නැවත උත්සාහ කරන්න.'; } }); container.appendChild(el); }); document.getElementById('quiz_res_b').textContent=''; }
+let idxA=0, idxB=0;
+document.getElementById('quiz_next_a').addEventListener('click',()=>{ if(!document.querySelector('#opts_a .opt.correct')){ alert('පළමුව නිවැරදි පිළිතුර තෝරන්න.'); return;} idxA++; if(idxA>=quizA.length){ alert('සියලු ප්‍රශ්න නිමවී ඇත!'); return;} populateQuizA(idxA); });
+document.getElementById('quiz_reset_a').addEventListener('click',()=>{ idxA=0; populateQuizA(0); document.getElementById('quiz_res_a').textContent=''; document.querySelectorAll('#opts_a .opt').forEach(x=>x.classList.remove('correct','wrong')); });
+document.getElementById('quiz_next_b').addEventListener('click',()=>{ if(!document.querySelector('#opts_b .opt.correct')){ alert('පළමුව නිවැරදි පිළිතුර තෝරන්න.'); return;} idxB++; if(idxB>=quizB.length){ alert('සියලු ප්‍රශ්න නිමවී ඇත!'); return;} populateQuizB(idxB); });
+document.getElementById('quiz_reset_b').addEventListener('click',()=>{ idxB=0; populateQuizB(0); document.getElementById('quiz_res_b').textContent=''; document.querySelectorAll('#opts_b .opt').forEach(x=>x.classList.remove('correct','wrong')); });
+
+populateQuizA(0); populateQuizB(0);
+
+// download
+document.getElementById('download').addEventListener('click',()=>{ let txt='Lesson Results\\n\\n'; if(stateA.orig!==null) txt+=`A: ${stateA.orig} -> ${stateA.result}\\n`; if(stateB.orig!==null) txt+=`B: ${stateB.orig} -> ${stateB.decimal}\\n`; const blob=new Blob([txt],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='results.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); });
+
+// tone
+function playTone(){ try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.type='sine'; o.frequency.value=880; o.connect(g); g.connect(ctx.destination); o.start(); g.gain.setValueAtTime(0.0001,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.1,ctx.currentTime+0.01); g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.3); setTimeout(()=>o.stop(),350);}catch(e){} }
+</script>
+</body>
+</html>
